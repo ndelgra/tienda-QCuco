@@ -1,5 +1,7 @@
 package qcuco.tienda.dto;
 
+import qcuco.tienda.model.enums.DireccionOrden;
+import qcuco.tienda.model.enums.OrdenProducto;
 import qcuco.tienda.model.enums.Sexo;
 
 import java.math.BigDecimal;
@@ -11,6 +13,8 @@ public class ProductoFiltroDto {
     private BigDecimal precioMax;
     private Boolean soloDisponibles;
     private Sexo sexo;
+    private OrdenProducto orden;
+    private DireccionOrden direccion;
 
     public ProductoFiltroDto() {
     }
@@ -61,5 +65,21 @@ public class ProductoFiltroDto {
 
     public void setSexo(Sexo sexo) {
         this.sexo = sexo;
+    }
+
+    public OrdenProducto getOrden() {
+        return orden;
+    }
+
+    public void setOrden(OrdenProducto orden) {
+        this.orden = orden;
+    }
+
+    public DireccionOrden getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(DireccionOrden direccion) {
+        this.direccion = direccion;
     }
 }

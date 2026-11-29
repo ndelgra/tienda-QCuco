@@ -1,10 +1,9 @@
 package qcuco.tienda.model;
 
-import qcuco.tienda.model.enums.EstadoProducto;
 import qcuco.tienda.model.enums.Sexo;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 
 public class Producto {
     private Long id;
@@ -15,14 +14,17 @@ public class Producto {
     private Integer stock;
     private String imagenUrl;
     private Boolean destacado;
-    private Date fechaAlta;
+    private LocalDate fechaAlta;
     private Categoria categoria;
     private Sexo sexo;
-    private EstadoProducto estadoProducto;
+    private Boolean activo;
     private String talla;
     private String color;
 
-    public Producto(Long id, String sku, String nombre, String descripcion, BigDecimal precio, Integer stock, String imagenUrl, Boolean destacado, Date fechaAlta, Categoria categoria, Sexo sexo, EstadoProducto estadoProducto, String talla, String color) {
+    public Producto() {
+    }
+
+    public Producto(Long id, String sku, String nombre, String descripcion, BigDecimal precio, Integer stock, String imagenUrl, Boolean destacado, LocalDate fechaAlta, Categoria categoria, Sexo sexo, Boolean activo, String talla, String color) {
         this.id = id;
         this.sku = sku;
         this.nombre = nombre;
@@ -34,7 +36,7 @@ public class Producto {
         this.fechaAlta = fechaAlta;
         this.categoria = categoria;
         this.sexo = sexo;
-        this.estadoProducto = estadoProducto;
+        this.activo = activo;
         this.talla = talla;
         this.color = color;
     }
@@ -103,11 +105,11 @@ public class Producto {
         this.destacado = destacado;
     }
 
-    public Date getFechaAlta() {
+    public LocalDate getFechaAlta() {
         return fechaAlta;
     }
 
-    public void setFechaAlta(Date fechaAlta) {
+    public void setFechaAlta(LocalDate fechaAlta) {
         this.fechaAlta = fechaAlta;
     }
 
@@ -127,12 +129,12 @@ public class Producto {
         this.sexo = sexo;
     }
 
-    public EstadoProducto getEstadoProducto() {
-        return estadoProducto;
+    public Boolean getActivo() {
+        return activo;
     }
 
-    public void setEstadoProducto(EstadoProducto estadoProducto) {
-        this.estadoProducto = estadoProducto;
+    public void setActivo(Boolean activo) {
+        this.activo = activo;
     }
 
     public String getTalla() {
