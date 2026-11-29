@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import qcuco.tienda.dto.ProductoCrearDto;
+import qcuco.tienda.dto.ProductoDetalleDto;
 import qcuco.tienda.dto.ProductoResumenDto;
 import qcuco.tienda.dto.StockDto;
 import qcuco.tienda.service.ProductoService;
@@ -64,5 +65,13 @@ public class ProductoAdminController {
     public ResponseEntity<ProductoResumenDto> reactivar(@PathVariable Long id){
         ProductoResumenDto producto = productoService.reactivar(id);
         return ResponseEntity.ok(producto);
+    }
+
+    @GetMapping("/stock-bajo")
+    public ResponseEntity<List<ProductoDetalleDto>> stockBajo(
+            @RequestParam(defaultValue = "5") int umbral) {
+
+                List<ProductoDetalleDto> productos = productoService.stockBajo(umbral);
+                return ResponseEntity.ok(productos);
     }
 }

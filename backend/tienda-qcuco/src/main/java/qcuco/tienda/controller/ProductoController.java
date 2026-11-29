@@ -34,4 +34,12 @@ public class ProductoController {
         List<ProductoResumenDto> productos = productoService.listarDestacados();
         return ResponseEntity.ok(productos);
     }
+
+    @GetMapping("/sku/{sku}")
+    public ResponseEntity<ProductoDetalleDto> porSku(@PathVariable String sku) {
+
+        ProductoDetalleDto producto = productoService.consultarPorSku(sku);
+
+        return ResponseEntity.ok(producto);
+    }
 }
