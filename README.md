@@ -1,5 +1,5 @@
 # QCuco
-
+Linea de prueba de Nuria González
 ## Descripción del proyecto
 QCuco es una tienda online dedicada a la venta de ropa infantil, para bebés y niños pequeños, ofreciendo diferentes prendas adaptadas a sus necesidades.
 
