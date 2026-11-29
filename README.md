@@ -56,29 +56,55 @@ Además de los enums obligatorios, hemos añadido el enum "Sexo" para así clasi
 
 <table>
     <tr>
-      <th>Enum</th>
-      <th>Valores</th>
-      <th>Descripción</th>
+        <th>Enum</th>
+        <th>Valores</th>
+        <th>Descripción</th>
     </tr>
     <tr>
-      <td>Rol</td>
-      <td>CLIENTE, ADMIN</td>
-      <td>Identifica el tipo de usuario.</td>
+        <td>Rol</td>
+        <td>CLIENTE, ADMIN</td>
+        <td>Identifica el tipo de usuario.</td>
     </tr>
     <tr>
-      <td>EstadoPedido</td>
-      <td>PENDIENTE, PAGADO, ENVIADO, ENTREGADO, CANCELADO</td>
-      <td>Indica el estado en el que se encuentra un pedido.</td>
+        <td>EstadoPedido</td>
+        <td>PENDIENTE, PAGADO, ENVIADO, ENTREGADO, CANCELADO</td>
+        <td>Indica el estado en el que se encuentra un pedido.</td>
     </tr>
     <tr>
-      <td>EstadoProducto</td>
-      <td>ACTIVO, RETIRADO</td>
-      <td>Indica si un producto está activo o ha sido retirado.</td>
+        <td>Sexo</td>
+        <td>NINIO, NINIA, UNISEX</td>
+        <td>Permite clasificar los productos según su público destinatario.</td>
     </tr>
     <tr>
-      <td>Sexo</td>
-      <td>NINIO, NINIA, UNISEX</td>
-      <td>Permite clasificar los productos según su público destinatario.</td>
+        <td>DireccionOrden</td>
+        <td>ASC, DESC</td>
+        <td>Indica el sentido de ordenación de los productos.</td>
+    </tr>
+    <tr>
+        <td>OrdenProducto</td>
+        <td>NOMBRE, PRECIO, NOVEDAD</td>
+        <td>Indica el criterio utilizado para ordenar los productos.</td>
     </tr>
 </table>
 
+## Tecnologías utilizadas
+El proyecto QCuco utiliza las siguientes tecnologías:
+- **Java 21:** lenguaje de programación utilizado para desarrollar la aplicación.
+- **Spring Boot 4.1.2:** framework utilizado para crear y configurar la aplicación.
+- **Maven:** herramienta de gestión de dependencias y construcción del proyecto.
+- **Spring Web MVC:** dependencia utilizada para desarrollar la API REST.
+- **Spring Boot Test:** dependencia utilizada para realizar pruebas de la aplicación.
+
+## Cómo arrancar el proyecto
+1. Abrir el proyecto QCuco desde Intellij IDEA
+2. Esperar a que Maven descargue y configure dependencias
+3. Localizar la clase TiendaApplication.java. 
+4. Ejecutar la aplicación mediante el botón verde de IntelliJ IDEA. 
+5. Comprobar que la aplicación se ha iniciado correctamente en la consola.
+
+## Configuración
+La configuración de la aplicación se encuentra en src/main/resources/application.properties.
+
+Actualmente incluye:
+- spring.application.name=QCuco: nombre de la aplicación.
+- server.error.include-message=always: permite mostrar el mensaje de error en las respuestas de la API.
