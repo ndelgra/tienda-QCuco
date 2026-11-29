@@ -2,6 +2,7 @@ package qcuco.tienda.service;
 
 import org.springframework.stereotype.Service;
 import qcuco.tienda.dto.*;
+import qcuco.tienda.exception.BadRequestException;
 import qcuco.tienda.exception.DuplicatedException;
 import qcuco.tienda.exception.InvalidStockException;
 import qcuco.tienda.exception.ResourceNotFoundException;
@@ -12,6 +13,7 @@ import qcuco.tienda.model.enums.OrdenProducto;
 import qcuco.tienda.model.enums.Sexo;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -236,6 +238,77 @@ public class ProductoService {
         ));
     }
 
+    //Validar datos de un producto
+    private void validar(ProductoCrearDto dto, Long idActual) {
+
+        if (dto == null) {
+            throw new BadRequestException("Los datos del producto son obligatorios");
+        }
+
+        List<String> errores = new ArrayList<>();
+
+        // Campos obligatorios
+        if (dto.getSku() == null || dto.getSku().isBlank()) {
+            errores.add("El SKU es obligatorio");
+        }
+
+        if (dto.getNombre() == null || dto.getNombre().isBlank()) {
+            errores.add("El nombre es obligatorio");
+        }
+
+        if (dto.getDescripcion() == null || dto.getDescripcion().isBlank()) {
+            errores.add("La descripción es obligatoria");
+        }
+
+        if (dto.getImagenUrl() == null || dto.getImagenUrl().isBlank()) {
+            errores.add("La imagen es obligatoria");
+        }
+
+        if (dto.getPrecio() == null || dto.getPrecio().signum() <= 0) {
+            errores.add("El precio debe ser mayor que cero");
+        }
+
+        if (dto.getStock() == null || dto.getStock() < 0) {
+            errores.add("El stock no puede ser negativo");
+        }
+
+        if (dto.getDestacado() == null) {
+            errores.add("Debes indicar si el producto es destacado");
+        }
+
+        if (dto.getCategoriaId() == null) {
+            errores.add("La categoría es obligatoria");
+        }
+
+        if (dto.getSexo() == null) {
+            errores.add("El sexo es obligatorio");
+        }
+
+        // Si hay errores, se devuelven juntos
+        if (!errores.isEmpty()) {
+            throw new BadRequestException(String.join("; ", errores));
+        }
+
+        // Comprobar que la categoría existe
+        boolean categoriaExiste = categoriaService.listar().stream()
+                .anyMatch(c -> c.getId() == dto.getCategoriaId());
+
+        if (!categoriaExiste) {
+            throw new BadRequestException("La categoría indicada no existe");
+        }
+
+        // Comprobar que el SKU no está duplicado
+        String sku = dto.getSku().trim().toUpperCase();
+
+        boolean repetido = productos.stream()
+                .anyMatch(p -> p.getSku().equalsIgnoreCase(sku)
+                        && !p.getId().equals(idActual));
+
+        if (repetido) {
+            throw new DuplicatedException("Ya existe un producto con ese SKU");
+        }
+    }
+
     // Ver la categoria de un producto por su id
     private Categoria obtenerCategoria(long id) {
         CategoriaDto dto = categoriaService.consultar(id);
@@ -327,12 +400,7 @@ public class ProductoService {
     // POST /api/admin/productos
     public ProductoResumenDto crear(ProductoCrearDto dto) {
 
-        // Comprobar que no exista otro producto con el mismo SKU
-        for (Producto p : productos) {
-            if (p.getSku().equalsIgnoreCase(dto.getSku())) {
-                throw new DuplicatedException("Ya existe un producto con ese SKU");
-            }
-        }
+        validar(dto, null);
 
         // Obtener la categoria del producto
         Categoria categoria = obtenerCategoria(dto.getCategoriaId());
@@ -340,7 +408,7 @@ public class ProductoService {
         // Crear el producto
         Producto producto = new Producto(
                 idGenerada++,
-                dto.getSku().toUpperCase(),
+                dto.getSku().toUpperCase().trim(),
                 dto.getNombre(),
                 dto.getDescripcion(),
                 dto.getPrecio(),
@@ -372,22 +440,16 @@ public class ProductoService {
 
     // PUT /api/admin/productos/{id}
     public ProductoResumenDto modificar(Long id, ProductoCrearDto dto) {
-
         // Buscar el producto que queremos modificar
         Producto p = buscarEntidad(id);
 
-        // Comprobar que el SKU no este utilizado por otro producto
-        for (Producto producto : productos) {
-            if (producto.getSku().equalsIgnoreCase(dto.getSku()) && !producto.getId().equals(id)) {
-                throw new DuplicatedException("Ya existe un producto con ese SKU");
-            }
-        }
+        validar(dto, id);
 
         // Buscar la categoria
         Categoria categoria = obtenerCategoria(dto.getCategoriaId());
 
         // Modificar los datos del producto
-        p.setSku(dto.getSku().toUpperCase());
+        p.setSku(dto.getSku().toUpperCase().trim());
         p.setNombre(dto.getNombre());
         p.setDescripcion(dto.getDescripcion());
         p.setPrecio(dto.getPrecio());
@@ -531,5 +593,79 @@ public class ProductoService {
                         p.getTalla(),
                         p.getColor()
                 )).toList();
+    }
+
+    // GET /api/productos
+    public List<ProductoResumenDto> listar(ProductoFiltroDto filtros) {
+        // El precio mínimo no puede ser mayor que el máximo
+        if (filtros.getPrecioMin() != null && filtros.getPrecioMax() != null
+                && filtros.getPrecioMin().compareTo(filtros.getPrecioMax()) > 0) {
+            throw new BadRequestException("El precio mínimo no puede ser mayor que el máximo");
+        }
+
+        return productos.stream()
+                .filter(p -> cumpleFiltros(p, filtros))
+                .sorted(comparador(filtros))
+                .map(p -> convertirAResumen(p))
+                .toList();
+    }
+
+    // Devuelve true si el producto cumple todos los filtros que se han indicado
+    private boolean cumpleFiltros(Producto p, ProductoFiltroDto f) {
+        if (!p.getActivo()) {
+            return false;
+        }
+        if (f.getCategoriaId() != null && !p.getCategoria().getId().equals(f.getCategoriaId())) {
+            return false;
+        }
+        if (f.getPrecioMin() != null && p.getPrecio().compareTo(f.getPrecioMin()) < 0) {
+            return false;
+        }
+        if (f.getPrecioMax() != null && p.getPrecio().compareTo(f.getPrecioMax()) > 0) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(f.getSoloDisponibles()) && p.getStock() <= 0) {
+            return false;
+        }
+        if (f.getSexo() != null && p.getSexo() != f.getSexo()) {
+            return false;
+        }
+        if (f.getQ() != null && !f.getQ().isBlank()) {
+            String texto = normalizar(f.getQ());
+            boolean enNombre = normalizar(p.getNombre()).contains(texto);
+            boolean enDescripcion = normalizar(p.getDescripcion()).contains(texto);
+            if (!enNombre && !enDescripcion) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Pasa a minúsculas y quita las tildes
+    private String normalizar(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase();
+    }
+
+    // Convierte un producto en su DTO de resumen
+    private ProductoResumenDto convertirAResumen(Producto p) {
+        return new ProductoResumenDto(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                p.getImagenUrl(),
+                p.getDestacado(),
+                p.getCategoria().getNombre(),
+                p.getSexo());
+    }
+
+    // GET /api/categorias/{id}/productos
+    public List<ProductoResumenDto> listarPorCategoria(Long categoriaId) {
+        categoriaService.buscarEntidad(categoriaId); // lanza 404 si la categoría no existe
+
+        ProductoFiltroDto filtros = new ProductoFiltroDto();
+        filtros.setCategoriaId(categoriaId);
+        return listar(filtros);
     }
 }
