@@ -1,7 +1,10 @@
 package qcuco.tienda.service;
 
 import org.springframework.stereotype.Service;
-import qcuco.tienda.dto.CategoriaDto;
+import qcuco.tienda.dto.*;
+import qcuco.tienda.exception.DuplicatedException;
+import qcuco.tienda.exception.InvalidStockException;
+import qcuco.tienda.exception.ResourceNotFoundException;
 import qcuco.tienda.model.Categoria;
 import qcuco.tienda.model.Producto;
 import qcuco.tienda.model.enums.EstadoProducto;
@@ -82,7 +85,7 @@ public class ProductoService {
                 new BigDecimal("19.90"),
                 12,
                 "https://dam.elcorteingles.es/producto/www-001096410503054-s0.jpg?impolicy=frontWebHQ",
-                false,
+                true,
                 new Date(),
                 obtenerCategoria(1),
                 Sexo.NINIO,
@@ -149,7 +152,7 @@ public class ProductoService {
                 "Pantalón largo de bebé",
                 "Pantalón largo de bebé con bolsillos",
                 new BigDecimal("30"),
-                20,
+                0,
                 "https://dam.elcorteingles.es/producto/www-001032824200532-00.jpg?impolicy=frontWebHQ",
                 false,
                 new Date(),
@@ -225,18 +228,21 @@ public class ProductoService {
                 new Date(),
                 obtenerCategoria(3),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                EstadoProducto.RETIRADO,
                 "12-18 meses",
                 "Azul"
         ));
     }
 
+    // Ver la categoria de un producto por su id
     private Categoria obtenerCategoria(long id) {
         CategoriaDto dto = categoriaService.consultar(id);
 
         return new Categoria(dto.getId(),  dto.getNombre(), dto.getDescripcion());
     }
 
+
+    // Ver si en la categoría hay productos por su ID
     public boolean tieneProductos(long idCategoria) {
         for (Producto p : productos) {
             if (p.getCategoria().getId().equals(idCategoria)) {
@@ -244,5 +250,215 @@ public class ProductoService {
             }
         }
         return false;
+    }
+
+    // Buscar productos por su ID
+    private Producto buscarEntidad(long id) {
+        for (Producto p : productos) {
+            if  (p.getId().equals(id)) {
+                return p;
+            }
+        }
+        throw new ResourceNotFoundException("No se ha encontrado el producto");
+    }
+
+    // GET /api/productos/{id}
+    public ProductoDetalleDto consultar(Long id) {
+        for (Producto p : productos) {
+            if (p.getId().equals(id) && p.getEstadoProducto() == EstadoProducto.ACTIVO) {
+                return new ProductoDetalleDto(
+                        p.getId(),
+                        p.getNombre(),
+                        p.getDescripcion(),
+                        p.getPrecio(),
+                        p.getStock(),
+                        p.getImagenUrl(),
+                        p.getCategoria().getNombre(),
+                        p.getSexo(),
+                        p.getTalla(),
+                        p.getColor()
+                );
+            }
+        }
+        throw new ResourceNotFoundException("No se ha encontrado el producto");
+    }
+
+    // GET /api/productos/destacados
+    public List<ProductoResumenDto> listarDestacados() {
+        List<ProductoResumenDto> destacados = new ArrayList<>();
+
+        for  (Producto p : productos) {
+            if (p.getDestacado() && p.getEstadoProducto() == EstadoProducto.ACTIVO) {
+                destacados.add(new ProductoResumenDto(
+                        p.getId(),
+                        p.getNombre(),
+                        p.getPrecio(),
+                        p.getImagenUrl(),
+                        p.getDestacado(),
+                        p.getCategoria().getNombre(),
+                        p.getSexo()
+                ));
+            }
+        }
+        return destacados;
+    }
+
+    // GET /api/admin/productos
+    public List<ProductoResumenDto> listarTodos() {
+        List<ProductoResumenDto> lista = new ArrayList<>();
+
+        for (Producto p : productos) {
+            lista.add(new ProductoResumenDto(
+                    p.getId(),
+                    p.getNombre(),
+                    p.getPrecio(),
+                    p.getImagenUrl(),
+                    p.getDestacado(),
+                    p.getCategoria().getNombre(),
+                    p.getSexo()
+            ));
+        }
+
+        return lista;
+    }
+
+    // POST /api/admin/productos
+    public ProductoResumenDto crear(ProductoCrearDto dto) {
+
+        // Comprobar que no exista otro producto con el mismo SKU
+        for (Producto p : productos) {
+            if (p.getSku().equalsIgnoreCase(dto.getSku())) {
+                throw new DuplicatedException("Ya existe un producto con ese SKU");
+            }
+        }
+
+        // Obtener la categoria del producto
+        Categoria categoria = obtenerCategoria(dto.getCategoriaId());
+
+        // Crear el producto
+        Producto producto = new Producto(
+                idGenerada++,
+                dto.getSku().toUpperCase(),
+                dto.getNombre(),
+                dto.getDescripcion(),
+                dto.getPrecio(),
+                dto.getStock(),
+                dto.getImagenUrl(),
+                dto.getDestacado(),
+                new Date(),
+                categoria,
+                dto.getSexo(),
+                EstadoProducto.ACTIVO,
+                dto.getTalla(),
+                dto.getColor()
+        );
+
+        // Guardar el producto
+        productos.add(producto);
+
+        // Devolver el DTO de resumen
+        return new ProductoResumenDto(
+                producto.getId(),
+                producto.getNombre(),
+                producto.getPrecio(),
+                producto.getImagenUrl(),
+                producto.getDestacado(),
+                producto.getCategoria().getNombre(),
+                producto.getSexo()
+        );
+    }
+
+    // PUT /api/admin/productos/{id}
+    public ProductoResumenDto modificar(Long id, ProductoCrearDto dto) {
+
+        // Buscar el producto que queremos modificar
+        Producto p = buscarEntidad(id);
+
+        // Comprobar que el SKU no este utilizado por otro producto
+        for (Producto producto : productos) {
+            if (producto.getSku().equalsIgnoreCase(dto.getSku()) && !producto.getId().equals(id)) {
+                throw new DuplicatedException("Ya existe un producto con ese SKU");
+            }
+        }
+
+        // Buscar la categoria
+        Categoria categoria = obtenerCategoria(dto.getCategoriaId());
+
+        // Modificar los datos del producto
+        p.setSku(dto.getSku().toUpperCase());
+        p.setNombre(dto.getNombre());
+        p.setDescripcion(dto.getDescripcion());
+        p.setPrecio(dto.getPrecio());
+        p.setStock(dto.getStock());
+        p.setImagenUrl(dto.getImagenUrl());
+        p.setDestacado(dto.getDestacado());
+        p.setCategoria(categoria);
+        p.setSexo(dto.getSexo());
+        p.setTalla(dto.getTalla());
+        p.setColor(dto.getColor());
+
+        return new ProductoResumenDto(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                p.getImagenUrl(),
+                p.getDestacado(),
+                p.getCategoria().getNombre(),
+                p.getSexo()
+        );
+    }
+
+    // DELETE /api/admin/productos/{id}
+    public void retirar(Long id) {
+        //Buscar el producto
+        Producto p = buscarEntidad(id);
+
+        // Cambiar su estado a retirado
+        p.setEstadoProducto(EstadoProducto.RETIRADO);
+    }
+
+    // PUT /api/admin/productos/{id}/stock
+    public ProductoResumenDto actualizarStock(Long id, StockDto dto) {
+        // Buscar el producto
+        Producto p = buscarEntidad(id);
+
+        // Comprobar que el stock no sea negativo
+        if (dto.getStock() == null) {
+            throw new InvalidStockException("El incremento o decremento del stock no es valido");
+        }
+
+        if (p.getStock() + dto.getStock() < 0) {
+            throw new InvalidStockException("El stock no puede quedar negativo");
+        }
+        p.setStock(p.getStock() + dto.getStock());
+
+        return new ProductoResumenDto(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                p.getImagenUrl(),
+                p.getDestacado(),
+                p.getCategoria().getNombre(),
+                p.getSexo()
+        );
+    }
+
+    // PUT /api/admin/productos/{id}/reactivar
+    public ProductoResumenDto reactivar(Long id) {
+        // Buscar el producto
+        Producto p = buscarEntidad(id);
+
+        // Cambiar su estado a activo
+        p.setEstadoProducto(EstadoProducto.ACTIVO);
+
+        return new ProductoResumenDto(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                p.getImagenUrl(),
+                p.getDestacado(),
+                p.getCategoria().getNombre(),
+                p.getSexo()
+        );
     }
 }
