@@ -1,6 +1,6 @@
 package qcuco.tienda.model.enums;
 
-public enum DireccionProducto {
+public enum DireccionOrden {
     ASC,
     DESC
 }
