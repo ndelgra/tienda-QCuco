@@ -3,14 +3,14 @@ package qcuco.tienda.model;
 import qcuco.tienda.model.enums.EstadoPedido;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 public class Pedido {
     private Long id;
     private String codigo;
     private Usuario usuario;
-    private Date fecha;
+    private LocalDate fecha;
     private EstadoPedido estado;
     private String direccionEnvio;
     private BigDecimal subtotal;
@@ -18,7 +18,7 @@ public class Pedido {
     private BigDecimal total;
     private List<LineaPedido> lineas;
 
-    public Pedido(Long id, String codigo, Usuario usuario, Date fecha, EstadoPedido estado, String direccionEnvio, BigDecimal subtotal, BigDecimal gastosEnvio, BigDecimal total, List<LineaPedido> lineas) {
+    public Pedido(Long id, String codigo, Usuario usuario, LocalDate fecha, EstadoPedido estado, String direccionEnvio, BigDecimal subtotal, BigDecimal gastosEnvio, BigDecimal total, List<LineaPedido> lineas) {
         this.id = id;
         this.codigo = codigo;
         this.usuario = usuario;
@@ -55,11 +55,11 @@ public class Pedido {
         this.usuario = usuario;
     }
 
-    public Date getFecha() {
+    public LocalDate getFecha() {
         return fecha;
     }
 
-    public void setFecha(Date fecha) {
+    public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
     }
 

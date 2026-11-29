@@ -2,7 +2,7 @@ package qcuco.tienda.model;
 
 import qcuco.tienda.model.enums.Rol;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 public class Usuario {
     private Long id;
@@ -12,9 +12,9 @@ public class Usuario {
     private String apellidos;
     private String direccionEnvio;
     private Rol rol;
-    private Date fechaAlta;
+    private LocalDate fechaAlta;
 
-    public Usuario(Long id, String uid, String email, String nombre, String apellidos, String direccionEnvio, Rol rol, Date fechaAlta) {
+    public Usuario(Long id, String uid, String email, String nombre, String apellidos, String direccionEnvio, Rol rol, LocalDate fechaAlta) {
         this.id = id;
         this.uid = uid;
         this.email = email;
@@ -81,11 +81,11 @@ public class Usuario {
         this.rol = rol;
     }
 
-    public Date getFechaAlta() {
+    public LocalDate getFechaAlta() {
         return fechaAlta;
     }
 
-    public void setFechaAlta(Date fechaAlta) {
+    public void setFechaAlta(LocalDate fechaAlta) {
         this.fechaAlta = fechaAlta;
     }
 }

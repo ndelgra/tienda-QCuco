@@ -1,15 +1,22 @@
 package qcuco.tienda.service;
 
 import org.springframework.stereotype.Service;
-import qcuco.tienda.dto.CategoriaDto;
+import qcuco.tienda.dto.*;
+import qcuco.tienda.exception.BadRequestException;
+import qcuco.tienda.exception.DuplicatedException;
+import qcuco.tienda.exception.InvalidStockException;
+import qcuco.tienda.exception.ResourceNotFoundException;
 import qcuco.tienda.model.Categoria;
 import qcuco.tienda.model.Producto;
-import qcuco.tienda.model.enums.EstadoProducto;
+import qcuco.tienda.model.enums.DireccionOrden;
+import qcuco.tienda.model.enums.OrdenProducto;
 import qcuco.tienda.model.enums.Sexo;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -32,10 +39,10 @@ public class ProductoService {
                 15,
                 "https://dam.elcorteingles.es/producto/www-001086413701508-s0.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(1),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                true,
                 "9-12 meses",
                 "Blanco roto"
         ));
@@ -49,10 +56,10 @@ public class ProductoService {
                 10,
                 "https://dam.elcorteingles.es/producto/www-5605300232882-00.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(1),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "12-18 meses",
                 "Rosa"
         ));
@@ -66,10 +73,10 @@ public class ProductoService {
                 20,
                 "https://dam.elcorteingles.es/producto/www-001089950717150-s0.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(1),
                 Sexo.UNISEX,
-                EstadoProducto.ACTIVO,
+                true,
                 "6-9 meses",
                 "Blanco"
         ));
@@ -82,11 +89,11 @@ public class ProductoService {
                 new BigDecimal("19.90"),
                 12,
                 "https://dam.elcorteingles.es/producto/www-001096410503054-s0.jpg?impolicy=frontWebHQ",
-                false,
-                new Date(),
+                true,
+                LocalDate.now(),
                 obtenerCategoria(1),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                true,
                 "12-18 meses",
                 "Blanco"
         ));
@@ -101,10 +108,10 @@ public class ProductoService {
                 10,
                 "https://dam.elcorteingles.es/producto/www-5605300101331-00.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(2),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "9-12 meses",
                 "Azul"
         ));
@@ -118,10 +125,10 @@ public class ProductoService {
                 15,
                 "https://dam.elcorteingles.es/producto/www-001041240204739-00.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(2),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "12-18 meses",
                 "Rosa palo"
         ));
@@ -135,10 +142,10 @@ public class ProductoService {
                 15,
                 "https://dam.elcorteingles.es/producto/www-001086400501341-s0.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(2),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                true,
                 "6-9 meses",
                 "Azul Pálido"
         ));
@@ -149,13 +156,13 @@ public class ProductoService {
                 "Pantalón largo de bebé",
                 "Pantalón largo de bebé con bolsillos",
                 new BigDecimal("30"),
-                20,
+                0,
                 "https://dam.elcorteingles.es/producto/www-001032824200532-00.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(2),
                 Sexo.UNISEX,
-                EstadoProducto.ACTIVO,
+                true,
                 "6 meses",
                 "Vainilla"
         ));
@@ -171,10 +178,10 @@ public class ProductoService {
                 5,
                 "https://dam.elcorteingles.es/producto/www-001052116700361-00.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(3),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "18 meses",
                 "Blanco"
         ));
@@ -188,10 +195,10 @@ public class ProductoService {
                 5,
                 "https://dam.elcorteingles.es/producto/www-8447333419673-00.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(3),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                true,
                 "12-18 meses",
                 "Azul Marino"
         ));
@@ -205,10 +212,10 @@ public class ProductoService {
                 10,
                 "https://dam.elcorteingles.es/producto/www-001089988904291-s0.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(3),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "18-24 meses",
                 "Rosa"
         ));
@@ -222,21 +229,95 @@ public class ProductoService {
                 10,
                 "https://dam.elcorteingles.es/producto/www-001041230001822-00.jpg?impolicy=frontWebHQ",
                 false,
-                new Date(),
+                LocalDate.now(),
                 obtenerCategoria(3),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                false,
                 "12-18 meses",
                 "Azul"
         ));
     }
 
+    //Validar datos de un producto
+    private void validar(ProductoCrearDto dto, Long idActual) {
+
+        if (dto == null) {
+            throw new BadRequestException("Los datos del producto son obligatorios");
+        }
+
+        List<String> errores = new ArrayList<>();
+
+        // Campos obligatorios
+        if (dto.getSku() == null || dto.getSku().isBlank()) {
+            errores.add("El SKU es obligatorio");
+        }
+
+        if (dto.getNombre() == null || dto.getNombre().isBlank()) {
+            errores.add("El nombre es obligatorio");
+        }
+
+        if (dto.getDescripcion() == null || dto.getDescripcion().isBlank()) {
+            errores.add("La descripción es obligatoria");
+        }
+
+        if (dto.getImagenUrl() == null || dto.getImagenUrl().isBlank()) {
+            errores.add("La imagen es obligatoria");
+        }
+
+        if (dto.getPrecio() == null || dto.getPrecio().signum() <= 0) {
+            errores.add("El precio debe ser mayor que cero");
+        }
+
+        if (dto.getStock() == null || dto.getStock() < 0) {
+            errores.add("El stock no puede ser negativo");
+        }
+
+        if (dto.getDestacado() == null) {
+            errores.add("Debes indicar si el producto es destacado");
+        }
+
+        if (dto.getCategoriaId() == null) {
+            errores.add("La categoría es obligatoria");
+        }
+
+        if (dto.getSexo() == null) {
+            errores.add("El sexo es obligatorio");
+        }
+
+        // Si hay errores, se devuelven juntos
+        if (!errores.isEmpty()) {
+            throw new BadRequestException(String.join("; ", errores));
+        }
+
+        // Comprobar que la categoría existe
+        boolean categoriaExiste = categoriaService.listar().stream()
+                .anyMatch(c -> c.getId() == dto.getCategoriaId());
+
+        if (!categoriaExiste) {
+            throw new BadRequestException("La categoría indicada no existe");
+        }
+
+        // Comprobar que el SKU no está duplicado
+        String sku = dto.getSku().trim().toUpperCase();
+
+        boolean repetido = productos.stream()
+                .anyMatch(p -> p.getSku().equalsIgnoreCase(sku)
+                        && !p.getId().equals(idActual));
+
+        if (repetido) {
+            throw new DuplicatedException("Ya existe un producto con ese SKU");
+        }
+    }
+
+    // Ver la categoria de un producto por su id
     private Categoria obtenerCategoria(long id) {
         CategoriaDto dto = categoriaService.consultar(id);
 
         return new Categoria(dto.getId(),  dto.getNombre(), dto.getDescripcion());
     }
 
+
+    // Ver si en la categoría hay productos por su ID
     public boolean tieneProductos(long idCategoria) {
         for (Producto p : productos) {
             if (p.getCategoria().getId().equals(idCategoria)) {
@@ -244,5 +325,347 @@ public class ProductoService {
             }
         }
         return false;
+    }
+
+    // Buscar productos por su ID
+    private Producto buscarEntidad(long id) {
+        for (Producto p : productos) {
+            if  (p.getId().equals(id)) {
+                return p;
+            }
+        }
+        throw new ResourceNotFoundException("No se ha encontrado el producto");
+    }
+
+    // GET /api/productos/{id}
+    public ProductoDetalleDto consultar(Long id) {
+        for (Producto p : productos) {
+            if (p.getId().equals(id) && p.getActivo() == true) {
+                return new ProductoDetalleDto(
+                        p.getId(),
+                        p.getNombre(),
+                        p.getDescripcion(),
+                        p.getPrecio(),
+                        p.getStock(),
+                        p.getImagenUrl(),
+                        p.getCategoria().getNombre(),
+                        p.getSexo(),
+                        p.getTalla(),
+                        p.getColor()
+                );
+            }
+        }
+        throw new ResourceNotFoundException("No se ha encontrado el producto");
+    }
+
+    // GET /api/productos/destacados
+    public List<ProductoResumenDto> listarDestacados() {
+        List<ProductoResumenDto> destacados = new ArrayList<>();
+
+        for  (Producto p : productos) {
+            if (p.getDestacado() && p.getActivo() == true) {
+                destacados.add(new ProductoResumenDto(
+                        p.getId(),
+                        p.getNombre(),
+                        p.getPrecio(),
+                        p.getImagenUrl(),
+                        p.getDestacado(),
+                        p.getCategoria().getNombre(),
+                        p.getSexo()
+                ));
+            }
+        }
+        return destacados;
+    }
+
+    // GET /api/admin/productos
+    public List<ProductoResumenDto> listarTodos() {
+        List<ProductoResumenDto> lista = new ArrayList<>();
+
+        for (Producto p : productos) {
+            lista.add(new ProductoResumenDto(
+                    p.getId(),
+                    p.getNombre(),
+                    p.getPrecio(),
+                    p.getImagenUrl(),
+                    p.getDestacado(),
+                    p.getCategoria().getNombre(),
+                    p.getSexo()
+            ));
+        }
+
+        return lista;
+    }
+
+    // POST /api/admin/productos
+    public ProductoResumenDto crear(ProductoCrearDto dto) {
+
+        validar(dto, null);
+
+        // Obtener la categoria del producto
+        Categoria categoria = obtenerCategoria(dto.getCategoriaId());
+
+        // Crear el producto
+        Producto producto = new Producto(
+                idGenerada++,
+                dto.getSku().toUpperCase().trim(),
+                dto.getNombre(),
+                dto.getDescripcion(),
+                dto.getPrecio(),
+                dto.getStock(),
+                dto.getImagenUrl(),
+                dto.getDestacado(),
+                LocalDate.now(),
+                categoria,
+                dto.getSexo(),
+                true,
+                dto.getTalla(),
+                dto.getColor()
+        );
+
+        // Guardar el producto
+        productos.add(producto);
+
+        // Devolver el DTO de resumen
+        return new ProductoResumenDto(
+                producto.getId(),
+                producto.getNombre(),
+                producto.getPrecio(),
+                producto.getImagenUrl(),
+                producto.getDestacado(),
+                producto.getCategoria().getNombre(),
+                producto.getSexo()
+        );
+    }
+
+    // PUT /api/admin/productos/{id}
+    public ProductoResumenDto modificar(Long id, ProductoCrearDto dto) {
+        // Buscar el producto que queremos modificar
+        Producto p = buscarEntidad(id);
+
+        validar(dto, id);
+
+        // Buscar la categoria
+        Categoria categoria = obtenerCategoria(dto.getCategoriaId());
+
+        // Modificar los datos del producto
+        p.setSku(dto.getSku().toUpperCase().trim());
+        p.setNombre(dto.getNombre());
+        p.setDescripcion(dto.getDescripcion());
+        p.setPrecio(dto.getPrecio());
+        p.setStock(dto.getStock());
+        p.setImagenUrl(dto.getImagenUrl());
+        p.setDestacado(dto.getDestacado());
+        p.setCategoria(categoria);
+        p.setSexo(dto.getSexo());
+        p.setTalla(dto.getTalla());
+        p.setColor(dto.getColor());
+
+        return new ProductoResumenDto(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                p.getImagenUrl(),
+                p.getDestacado(),
+                p.getCategoria().getNombre(),
+                p.getSexo()
+        );
+    }
+
+    // DELETE /api/admin/productos/{id}
+    public void retirar(Long id) {
+        //Buscar el producto
+        Producto p = buscarEntidad(id);
+
+        // Cambiar su estado a retirado
+        p.setActivo(false);
+    }
+
+    // PUT /api/admin/productos/{id}/stock
+    public ProductoResumenDto actualizarStock(Long id, StockDto dto) {
+        // Buscar el producto
+        Producto p = buscarEntidad(id);
+
+        // Comprobar que el stock no sea negativo
+        if (dto.getStock() == null) {
+            throw new InvalidStockException("El incremento o decremento del stock no es valido");
+        }
+
+        if (p.getStock() + dto.getStock() < 0) {
+            throw new InvalidStockException("El stock no puede quedar negativo");
+        }
+        p.setStock(p.getStock() + dto.getStock());
+
+        return new ProductoResumenDto(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                p.getImagenUrl(),
+                p.getDestacado(),
+                p.getCategoria().getNombre(),
+                p.getSexo()
+        );
+    }
+
+    // PUT /api/admin/productos/{id}/reactivar
+    public ProductoResumenDto reactivar(Long id) {
+        // Buscar el producto
+        Producto p = buscarEntidad(id);
+
+        // Cambiar su estado a activo
+        p.setActivo(true);
+
+        return new ProductoResumenDto(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                p.getImagenUrl(),
+                p.getDestacado(),
+                p.getCategoria().getNombre(),
+                p.getSexo()
+        );
+    }
+
+    // Ordenar productos segun el criterio y la direccion
+    private Comparator<Producto> comparador(ProductoFiltroDto dto) {
+        OrdenProducto orden;
+
+        if (dto.getOrden() == null) {
+            orden = OrdenProducto.NOMBRE;
+        } else {
+            orden = dto.getOrden();
+        }
+
+        Comparator<Producto> c;
+
+        if (orden == OrdenProducto.NOMBRE) {
+            c = Comparator.comparing(
+                    (Producto p) -> p.getNombre(),
+                    String.CASE_INSENSITIVE_ORDER
+            );
+        } else if (orden == OrdenProducto.PRECIO) {
+            c = Comparator.comparing(
+                    (Producto p) -> p.getPrecio()
+            );
+        } else {
+            c = Comparator.comparing(
+                    (Producto p) -> p.getFechaAlta()
+            );
+        }
+
+        if (dto.getDireccion() == DireccionOrden.DESC) {
+            c = c.reversed();
+        }
+
+        return c;
+    }
+
+    // GET /api/productos/sku/{sku}
+    public ProductoDetalleDto consultarPorSku(String sku) {
+        return productos.stream().filter(p -> p.getSku().equalsIgnoreCase(sku) && p.getActivo() == true)
+                .findFirst().map(p -> new ProductoDetalleDto(
+                        p.getId(),
+                        p.getNombre(),
+                        p.getDescripcion(),
+                        p.getPrecio(),
+                        p.getStock(),
+                        p.getImagenUrl(),
+                        p.getCategoria().getNombre(),
+                        p.getSexo(),
+                        p.getTalla(),
+                        p.getColor()
+                ))
+                .orElseThrow(() -> new ResourceNotFoundException("No existe ningún producto con ese SKU"));
+    }
+
+    // GET /api/admin/productos/stock-bajo
+    public List<ProductoDetalleDto> stockBajo(int umbral) {
+        return productos.stream().filter(p -> p.getStock() <= umbral)
+                .map(p -> new ProductoDetalleDto(
+                        p.getId(),
+                        p.getNombre(),
+                        p.getDescripcion(),
+                        p.getPrecio(),
+                        p.getStock(),
+                        p.getImagenUrl(),
+                        p.getCategoria().getNombre(),
+                        p.getSexo(),
+                        p.getTalla(),
+                        p.getColor()
+                )).toList();
+    }
+
+    // GET /api/productos
+    public List<ProductoResumenDto> listar(ProductoFiltroDto filtros) {
+        // El precio mínimo no puede ser mayor que el máximo
+        if (filtros.getPrecioMin() != null && filtros.getPrecioMax() != null
+                && filtros.getPrecioMin().compareTo(filtros.getPrecioMax()) > 0) {
+            throw new BadRequestException("El precio mínimo no puede ser mayor que el máximo");
+        }
+
+        return productos.stream()
+                .filter(p -> cumpleFiltros(p, filtros))
+                .sorted(comparador(filtros))
+                .map(p -> convertirAResumen(p))
+                .toList();
+    }
+
+    // Devuelve true si el producto cumple todos los filtros que se han indicado
+    private boolean cumpleFiltros(Producto p, ProductoFiltroDto f) {
+        if (!p.getActivo()) {
+            return false;
+        }
+        if (f.getCategoriaId() != null && !p.getCategoria().getId().equals(f.getCategoriaId())) {
+            return false;
+        }
+        if (f.getPrecioMin() != null && p.getPrecio().compareTo(f.getPrecioMin()) < 0) {
+            return false;
+        }
+        if (f.getPrecioMax() != null && p.getPrecio().compareTo(f.getPrecioMax()) > 0) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(f.getSoloDisponibles()) && p.getStock() <= 0) {
+            return false;
+        }
+        if (f.getSexo() != null && p.getSexo() != f.getSexo()) {
+            return false;
+        }
+        if (f.getQ() != null && !f.getQ().isBlank()) {
+            String texto = normalizar(f.getQ());
+            boolean enNombre = normalizar(p.getNombre()).contains(texto);
+            boolean enDescripcion = normalizar(p.getDescripcion()).contains(texto);
+            if (!enNombre && !enDescripcion) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Pasa a minúsculas y quita las tildes
+    private String normalizar(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase();
+    }
+
+    // Convierte un producto en su DTO de resumen
+    private ProductoResumenDto convertirAResumen(Producto p) {
+        return new ProductoResumenDto(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                p.getImagenUrl(),
+                p.getDestacado(),
+                p.getCategoria().getNombre(),
+                p.getSexo());
+    }
+
+    // GET /api/categorias/{id}/productos
+    public List<ProductoResumenDto> listarPorCategoria(Long categoriaId) {
+        categoriaService.buscarEntidad(categoriaId); // lanza 404 si la categoría no existe
+
+        ProductoFiltroDto filtros = new ProductoFiltroDto();
+        filtros.setCategoriaId(categoriaId);
+        return listar(filtros);
     }
 }
