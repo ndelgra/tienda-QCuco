@@ -1,9 +1,9 @@
 # QCuco
 
-Esta es una linea de prueba escriba por Nuria Delgado para el conflicto de git
-
 ## Descripción del proyecto
-QCuco es una tienda online dedicada a la venta de ropa infantil, para bebés y niños pequeños, ofreciendo diferentes prendas adaptadas a sus necesidades.
+QCuco es una tienda online dedicada a la venta de ropa infantil, para bebés y niños pequeños, ofreciendo diferentes prendas adaptadas a las diferentes etapas de crecimiento y necesidades de los más pequeños.
+La tienda permite a los clientes explorar el catalogo organizado por categorias, consultar las características de cada producto y encontrar prendas según sus preferencias. Además, facilita el proceso de compra con funcionalidades como la gestión del carrito y la realización y seguimiento de pedidos.
+El objetivo de QCuco es ofrecer una experiencia de compra sencilla, comoda e intuitiva, permitiendo a las familias encontrar facilmente ropa infantil.
 
 ## Integrantes del proyecto
 - **Persona A:** Nuria Delgado

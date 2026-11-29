@@ -22,6 +22,9 @@ public class Producto {
     private String talla;
     private String color;
 
+    public Producto() {
+    }
+
     public Producto(Long id, String sku, String nombre, String descripcion, BigDecimal precio, Integer stock, String imagenUrl, Boolean destacado, Date fechaAlta, Categoria categoria, Sexo sexo, EstadoProducto estadoProducto, String talla, String color) {
         this.id = id;
         this.sku = sku;
