@@ -7,7 +7,6 @@ import qcuco.tienda.exception.InvalidStockException;
 import qcuco.tienda.exception.ResourceNotFoundException;
 import qcuco.tienda.model.Categoria;
 import qcuco.tienda.model.Producto;
-import qcuco.tienda.model.enums.EstadoProducto;
 import qcuco.tienda.model.enums.Sexo;
 
 import java.math.BigDecimal;
@@ -38,7 +37,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(1),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                true,
                 "9-12 meses",
                 "Blanco roto"
         ));
@@ -55,7 +54,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(1),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "12-18 meses",
                 "Rosa"
         ));
@@ -72,7 +71,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(1),
                 Sexo.UNISEX,
-                EstadoProducto.ACTIVO,
+                true,
                 "6-9 meses",
                 "Blanco"
         ));
@@ -89,7 +88,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(1),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                true,
                 "12-18 meses",
                 "Blanco"
         ));
@@ -107,7 +106,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(2),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "9-12 meses",
                 "Azul"
         ));
@@ -124,7 +123,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(2),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "12-18 meses",
                 "Rosa palo"
         ));
@@ -141,7 +140,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(2),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                true,
                 "6-9 meses",
                 "Azul Pálido"
         ));
@@ -158,7 +157,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(2),
                 Sexo.UNISEX,
-                EstadoProducto.ACTIVO,
+                true,
                 "6 meses",
                 "Vainilla"
         ));
@@ -177,7 +176,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(3),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "18 meses",
                 "Blanco"
         ));
@@ -194,7 +193,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(3),
                 Sexo.NINIO,
-                EstadoProducto.ACTIVO,
+                true,
                 "12-18 meses",
                 "Azul Marino"
         ));
@@ -211,7 +210,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(3),
                 Sexo.NINIA,
-                EstadoProducto.ACTIVO,
+                true,
                 "18-24 meses",
                 "Rosa"
         ));
@@ -228,7 +227,7 @@ public class ProductoService {
                 LocalDate.now(),
                 obtenerCategoria(3),
                 Sexo.NINIO,
-                EstadoProducto.RETIRADO,
+                false,
                 "12-18 meses",
                 "Azul"
         ));
@@ -265,7 +264,7 @@ public class ProductoService {
     // GET /api/productos/{id}
     public ProductoDetalleDto consultar(Long id) {
         for (Producto p : productos) {
-            if (p.getId().equals(id) && p.getEstadoProducto() == EstadoProducto.ACTIVO) {
+            if (p.getId().equals(id) && p.getActivo() == true) {
                 return new ProductoDetalleDto(
                         p.getId(),
                         p.getNombre(),
@@ -288,7 +287,7 @@ public class ProductoService {
         List<ProductoResumenDto> destacados = new ArrayList<>();
 
         for  (Producto p : productos) {
-            if (p.getDestacado() && p.getEstadoProducto() == EstadoProducto.ACTIVO) {
+            if (p.getDestacado() && p.getActivo() == true) {
                 destacados.add(new ProductoResumenDto(
                         p.getId(),
                         p.getNombre(),
@@ -348,7 +347,7 @@ public class ProductoService {
                 LocalDate.now(),
                 categoria,
                 dto.getSexo(),
-                EstadoProducto.ACTIVO,
+                true,
                 dto.getTalla(),
                 dto.getColor()
         );
@@ -414,7 +413,7 @@ public class ProductoService {
         Producto p = buscarEntidad(id);
 
         // Cambiar su estado a retirado
-        p.setEstadoProducto(EstadoProducto.RETIRADO);
+        p.setActivo(false);
     }
 
     // PUT /api/admin/productos/{id}/stock
@@ -449,7 +448,7 @@ public class ProductoService {
         Producto p = buscarEntidad(id);
 
         // Cambiar su estado a activo
-        p.setEstadoProducto(EstadoProducto.ACTIVO);
+        p.setActivo(true);
 
         return new ProductoResumenDto(
                 p.getId(),
