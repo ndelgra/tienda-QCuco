@@ -7,11 +7,14 @@ import qcuco.tienda.exception.InvalidStockException;
 import qcuco.tienda.exception.ResourceNotFoundException;
 import qcuco.tienda.model.Categoria;
 import qcuco.tienda.model.Producto;
+import qcuco.tienda.model.enums.DireccionOrden;
+import qcuco.tienda.model.enums.OrdenProducto;
 import qcuco.tienda.model.enums.Sexo;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -459,5 +462,74 @@ public class ProductoService {
                 p.getCategoria().getNombre(),
                 p.getSexo()
         );
+    }
+
+    // Ordenar productos segun el criterio y la direccion
+    private Comparator<Producto> comparador(ProductoFiltroDto dto) {
+        OrdenProducto orden;
+
+        if (dto.getOrden() == null) {
+            orden = OrdenProducto.NOMBRE;
+        } else {
+            orden = dto.getOrden();
+        }
+
+        Comparator<Producto> c;
+
+        if (orden == OrdenProducto.NOMBRE) {
+            c = Comparator.comparing(
+                    (Producto p) -> p.getNombre(),
+                    String.CASE_INSENSITIVE_ORDER
+            );
+        } else if (orden == OrdenProducto.PRECIO) {
+            c = Comparator.comparing(
+                    (Producto p) -> p.getPrecio()
+            );
+        } else {
+            c = Comparator.comparing(
+                    (Producto p) -> p.getFechaAlta()
+            );
+        }
+
+        if (dto.getDireccion() == DireccionOrden.DESC) {
+            c = c.reversed();
+        }
+
+        return c;
+    }
+
+    // GET /api/productos/sku/{sku}
+    public ProductoDetalleDto consultarPorSku(String sku) {
+        return productos.stream().filter(p -> p.getSku().equalsIgnoreCase(sku) && p.getActivo() == true)
+                .findFirst().map(p -> new ProductoDetalleDto(
+                        p.getId(),
+                        p.getNombre(),
+                        p.getDescripcion(),
+                        p.getPrecio(),
+                        p.getStock(),
+                        p.getImagenUrl(),
+                        p.getCategoria().getNombre(),
+                        p.getSexo(),
+                        p.getTalla(),
+                        p.getColor()
+                ))
+                .orElseThrow(() -> new ResourceNotFoundException("No existe ningún producto con ese SKU"));
+    }
+
+    // GET /api/admin/productos/stock-bajo
+    public List<ProductoDetalleDto> stockBajo(int umbral) {
+        return productos.stream().filter(p -> p.getStock() <= umbral)
+                .map(p -> new ProductoDetalleDto(
+                        p.getId(),
+                        p.getNombre(),
+                        p.getDescripcion(),
+                        p.getPrecio(),
+                        p.getStock(),
+                        p.getImagenUrl(),
+                        p.getCategoria().getNombre(),
+                        p.getSexo(),
+                        p.getTalla(),
+                        p.getColor()
+                )).toList();
     }
 }
