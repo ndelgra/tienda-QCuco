@@ -1,11 +1,9 @@
 package qcuco.tienda.controller;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import qcuco.tienda.dto.ProductoDetalleDto;
+import qcuco.tienda.dto.ProductoFiltroDto;
 import qcuco.tienda.dto.ProductoResumenDto;
 import qcuco.tienda.service.ProductoService;
 
@@ -42,4 +40,14 @@ public class ProductoController {
 
         return ResponseEntity.ok(producto);
     }
+
+    @GetMapping
+    public ResponseEntity<List<ProductoResumenDto>> listar(
+            @ModelAttribute ProductoFiltroDto filtros) {
+
+        List<ProductoResumenDto> productos = productoService.listar(filtros);
+
+        return ResponseEntity.ok(productos);
+    }
+
 }
