@@ -6,7 +6,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import qcuco.tienda.dto.CategoriaDto;
+import qcuco.tienda.dto.ProductoResumenDto;
 import qcuco.tienda.service.CategoriaService;
+import qcuco.tienda.service.ProductoService;
 
 import java.util.List;
 
@@ -15,9 +17,11 @@ import java.util.List;
 public class CategoriaController {
 
     private final CategoriaService categoriaService;
+    private final ProductoService productoService;
 
-    public CategoriaController(CategoriaService categoriaService) {
+    public CategoriaController(CategoriaService categoriaService, ProductoService productoService) {
         this.categoriaService = categoriaService;
+        this.productoService = productoService;
     }
 
     //Listar categorías
@@ -32,5 +36,14 @@ public class CategoriaController {
     public ResponseEntity<CategoriaDto> consultarCategorias(@PathVariable Long id) {
         CategoriaDto c = categoriaService.consultar(id);
         return ResponseEntity.ok(c);
+    }
+
+    // Listar productos de una categoria
+    @GetMapping("/{id}/productos")
+    public ResponseEntity<List<ProductoResumenDto>> listarProductosPorCategoria(
+            @PathVariable Long id) {
+        List<ProductoResumenDto> productos = productoService.listarPorCategoria(id);
+
+        return ResponseEntity.ok(productos);
     }
 }
