@@ -2,7 +2,6 @@ package qcuco.tienda.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
-import qcuco.tienda.exception.BadRequestException;
 import qcuco.tienda.exception.UnauthorizedException;
 import qcuco.tienda.model.Usuario;
 
