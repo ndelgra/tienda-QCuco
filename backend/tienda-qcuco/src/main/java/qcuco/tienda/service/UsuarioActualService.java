@@ -3,6 +3,7 @@ package qcuco.tienda.service;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 import qcuco.tienda.exception.BadRequestException;
+import qcuco.tienda.exception.UnauthorizedException;
 import qcuco.tienda.model.Usuario;
 
 @Service
@@ -19,7 +20,7 @@ public class UsuarioActualService {
         Usuario usuario = (Usuario) request.getAttribute("usuario");
 
         if (usuario == null) {
-            throw new BadRequestException("Debes iniciar sesión");
+            throw new UnauthorizedException("Debes iniciar sesión");
         }
 
         return usuario;
