@@ -1,6 +1,179 @@
 package qcuco.tienda.service;
 
-public class PedidoService {
+import org.springframework.stereotype.Service;
+import qcuco.tienda.dto.PedidoCambiarEstadoDto;
+import qcuco.tienda.dto.PedidoDto;
+import qcuco.tienda.dto.PedidoLineaDto;
+import qcuco.tienda.exception.BadRequestException;
+import qcuco.tienda.exception.ConflictException;
+import qcuco.tienda.exception.ResourceNotFoundException;
+import qcuco.tienda.model.LineaPedido;
+import qcuco.tienda.model.Pedido;
+import qcuco.tienda.model.Producto;
+import qcuco.tienda.model.enums.EstadoPedido;
 
-    /*Por hacer*/
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class PedidoService {
+    private final List<Pedido> pedidos  = new ArrayList<>();
+
+    private final ProductoService productoService;
+    private final UsuarioActualService usuarioActualService;
+
+    public PedidoService(ProductoService productoService, UsuarioActualService usuarioActualService) {
+        this.productoService = productoService;
+        this.usuarioActualService = usuarioActualService;
+    }
+
+    // Buscar pedido por su ID
+    private Pedido buscarPorId(Long id) {
+        for (Pedido p : pedidos) {
+            if (p.getId() != null && p.getId().equals(id)) {
+                return p;
+            }
+        }
+        throw new ResourceNotFoundException("Pedido no encontrado");
+    }
+
+    // Convertir Pedido a PedidoDto
+    private PedidoDto convertirADto(Pedido pedido) {
+        List<PedidoLineaDto> lineasDto = new ArrayList<>();
+
+        for (LineaPedido linea : pedido.getLineas()) {
+            PedidoLineaDto lineaDto = new PedidoLineaDto(
+                    linea.getProducto().getId(),
+                    linea.getNombreProducto(),
+                    linea.getPrecioUnitario(),
+                    linea.getCantidad(),
+                    linea.getSubtotal()
+            );
+
+            lineasDto.add(lineaDto);
+        }
+
+        return new PedidoDto(
+                pedido.getId(),
+                pedido.getCodigo(),
+                pedido.getFecha(),
+                pedido.getEstado(),
+                pedido.getDireccionEnvio(),
+                pedido.getSubtotal(),
+                pedido.getGastosEnvio(),
+                pedido.getTotal(),
+                lineasDto
+        );
+    }
+
+    //POST /api/pedidos     HACER MAÑANA CON CarritoService
+    // Confirmar carrito y crear pedido
+
+    // GET /api/pedidos
+    // Consultar los pedidos del usuario autenticado, opcionalmente filtrados por estado
+    public List<PedidoDto> listarMisPedidos(EstadoPedido estado) {
+        List<PedidoDto> misPedidos = new ArrayList<>();
+        Long usuarioId = usuarioActualService.obtener().getId();
+
+        for (Pedido p : pedidos) {
+            if (p.getUsuario().getId().equals(usuarioId)) {
+                if (estado == null || p.getEstado() == estado) {
+                    misPedidos.add(convertirADto(p));
+                }
+            }
+        }
+        return misPedidos;
+    }
+
+    // GET /api/pedidos/{id}
+    // Consultar un pedido concreto del usuario autenticado
+    public PedidoDto consultarMiPedido(Long id) {
+        Pedido pedido = buscarPorId(id);
+
+        Long usuarioId = usuarioActualService.obtener().getId();
+
+        if (!pedido.getUsuario().getId().equals(usuarioId)) {
+            throw new ResourceNotFoundException("Pedido no encontrado");
+        }
+        return convertirADto(pedido);
+    }
+
+    // PUT /api/pedidos/{id}/cancelar
+    public PedidoDto cancelarPedido(Long id) {
+        Pedido pedido = buscarPorId(id);
+        Long usuarioId = usuarioActualService.obtener().getId();
+
+        if (!pedido.getUsuario().getId().equals(usuarioId)) {
+            throw new ResourceNotFoundException("Pedido no encontrado");
+        }
+
+        if (!pedido.getEstado().puedeCambiarA(EstadoPedido.CANCELADO)) {
+            throw new ConflictException("No se puede cancelar este pedido");
+        }
+
+        for (LineaPedido linea : pedido.getLineas()) {
+            Producto producto = productoService.buscarEntidad(linea.getProducto().getId());
+
+            producto.setStock(producto.getStock() + linea.getCantidad());
+        }
+
+        pedido.setEstado(EstadoPedido.CANCELADO);
+        return convertirADto(pedido);
+    }
+
+    // GET /api/admin/pedidos?estado=&desde=&hasta=&email=
+    // Consultar todos los pedidos con filtros opcionales
+    public List<PedidoDto> listarTodosLosPedidos(EstadoPedido estado, LocalDate desde, LocalDate hasta, String email) {
+
+        List<PedidoDto> resultado = new ArrayList<>();
+
+        for (Pedido p : pedidos) {
+
+            if (estado != null && p.getEstado() != estado) {
+                continue;
+            }
+
+            if (desde != null && p.getFecha().isBefore(desde)) {
+                continue;
+            }
+
+            if (hasta != null && p.getFecha().isAfter(hasta)) {
+                continue;
+            }
+
+            if (email != null && !email.isBlank() && !p.getUsuario().getEmail().equalsIgnoreCase(email)) {
+                continue;
+            }
+
+            resultado.add(convertirADto(p));
+        }
+        return resultado;
+    }
+
+    // GET /api/admin/pedidos/{id}
+    public PedidoDto consultarPedidoAdmin(Long id) {
+        Pedido pedido = buscarPorId(id);
+
+        return convertirADto(pedido);
+    }
+
+    // PUT /api/admin/pedidos/{id}/estado
+    // Cambiar el estado de un pedido como administrador
+    public PedidoDto cambiarEstadoPedidoAdmin(Long id, PedidoCambiarEstadoDto dto) {
+        Pedido pedido = buscarPorId(id);
+
+        if (dto == null || dto.getEstado() == null) {
+            throw new BadRequestException("Debes indicar el nuevo estado");
+        }
+
+        if (!pedido.getEstado().puedeCambiarA(dto.getEstado())) {
+            throw new ConflictException("No se puede cambiar de " + pedido.getEstado() + " a " +  dto.getEstado());
+        }
+
+        pedido.setEstado(dto.getEstado());
+
+        return convertirADto(pedido);
+    }
+
 }
