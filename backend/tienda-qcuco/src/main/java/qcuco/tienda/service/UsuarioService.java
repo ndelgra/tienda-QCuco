@@ -14,10 +14,13 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class UsuarioService {
     private final List<Usuario> usuarios = new ArrayList<>();
+    private final AtomicLong siguienteId = new AtomicLong();
+
     @Value("${tienda.admins:}")
     private String administradores;
 
@@ -31,32 +34,6 @@ public class UsuarioService {
         throw new ResourceNotFoundException("No se ha encontrado el usuario");
     }
 
-    // Buscar un usuario por su UID de Firebase
-    public Usuario buscarPorUid(String uid) {
-        for (Usuario usuario : usuarios) {
-            if (usuario.getUid().equals(uid)) {
-                return usuario;
-            }
-        }
-        return null;
-    }
-
-    // Crear un usuario nuevo con rol CLIENTE
-    public Usuario crearUsuario(String uid, String email) {
-        Usuario usuario = new Usuario(
-                (long) (usuarios.size() + 1),
-                uid,
-                email,
-                null,
-                null,
-                null,
-                Rol.CLIENTE,
-                LocalDate.now()
-        );
-        usuarios.add(usuario);
-        return usuario;
-    }
-
     public Usuario obtenerOCrear(String uid, String email, String nombre) {
         return usuarios.stream().filter(u -> u.getUid().equals(uid)).findFirst().orElseGet(() -> {
 
@@ -66,7 +43,7 @@ public class UsuarioService {
                     : Rol.CLIENTE;
 
             Usuario usuario = new Usuario(
-                    (long) (usuarios.size() + 1),
+                    siguienteId.getAndIncrement(),
                     uid,
                     email,
                     nombre,
@@ -142,6 +119,10 @@ public class UsuarioService {
     public UsuarioDto actualizarPerfil(Usuario usuario, UsuarioActualizarDto dto) {
         if (dto == null) {
             throw new BadRequestException("Los datos del usuario son obligatorios.");
+        }
+
+        if (dto.getNombre() == null || dto.getNombre().isBlank()) {
+            throw new BadRequestException("El nombre es obligatorio.");
         }
 
         usuario.setNombre(dto.getNombre());

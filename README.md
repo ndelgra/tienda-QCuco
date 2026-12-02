@@ -108,3 +108,43 @@ La configuración de la aplicación se encuentra en src/main/resources/applicati
 Actualmente incluye:
 - spring.application.name=QCuco: nombre de la aplicación.
 - server.error.include-message=always: permite mostrar el mensaje de error en las respuestas de la API.
+
+### Usuarios de prueba
+<table>
+    <tr>
+        <th>Rol</th>
+        <th>Correo</th>
+        <th>Contraseña</th>
+    </tr>
+    <tr>
+        <td>CLIENTE</td>
+        <td>cliente@prueba.com</td>
+        <td>Cliente123!</td>
+    </tr>
+    <tr>
+        <td>CLIENTE</td>
+        <td>cliente2@prueba.com</td>
+        <td>prueba</td>
+    </tr>
+    <tr>
+        <td>ADMIN</td>
+        <td>admin@prueba.com</td>
+        <td>admin123</td>
+    </tr>
+</table>
+
+Son cuentas creadas solo para probar la API, sin datos reales.
+
+## Autenticación y roles
+La autenticación se hace con Firebase Authentication: el cliente envía el ID token en `Authorization: Bearer <token>` y el backend lo verifica con Firebase Admin SDK.
+- Sin token, o con un token no válido o caducado: **401**.
+- Un cliente en cualquier ruta `/api/admin/**`: **403**.
+- La primera vez que un usuario accede se crea su `Usuario` con rol `CLIENTE`.
+- Los administradores se definen en `application.properties` con `tienda.admins` (varios correos separados por comas). Quien tenga uno de esos correos se crea como `ADMIN` en su primer acceso. Después, un administrador puede cambiar el rol de cualquier usuario con `PUT /api/admin/usuarios/{id}/rol`.
+- La identidad se obtiene siempre del token verificado, nunca de un id enviado por el cliente. El resto del código la consulta mediante `UsuarioActualService`.
+
+### Credenciales privadas
+Las credenciales de Firebase no se suben al repositorio. Para ejecutar el proyecto en local:
+1. Conseguir el JSON de la cuenta de servicio de Firebase (Project settings, Service accounts).
+2. Copiar `application-example.properties` como `application-local.properties`, en la misma carpeta. Está ignorado por Git.
+3. Poner en `firebase.credentials.path` la ruta al JSON, usando `/` en lugar de `\`.

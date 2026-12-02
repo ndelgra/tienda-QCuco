@@ -328,7 +328,7 @@ public class ProductoService {
     }
 
     // Buscar productos por su ID
-    private Producto buscarEntidad(long id) {
+    public Producto buscarEntidad(long id) {
         for (Producto p : productos) {
             if  (p.getId().equals(id)) {
                 return p;
