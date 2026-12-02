@@ -16,6 +16,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+// Servicio engargado de gestionar los pedidos de los usuarios y administradores.
+
 @Service
 public class PedidoService {
     private final List<Pedido> pedidos  = new ArrayList<>();
@@ -23,6 +25,7 @@ public class PedidoService {
     private final ProductoService productoService;
     private final UsuarioActualService usuarioActualService;
 
+    // Constructor: inicializar los servicios necesarios.
     public PedidoService(ProductoService productoService, UsuarioActualService usuarioActualService) {
         this.productoService = productoService;
         this.usuarioActualService = usuarioActualService;
@@ -38,7 +41,7 @@ public class PedidoService {
         throw new ResourceNotFoundException("Pedido no encontrado");
     }
 
-    // Convertir Pedido a PedidoDto
+    // Convertir un pedido en su DTO
     private PedidoDto convertirADto(Pedido pedido) {
         List<PedidoLineaDto> lineasDto = new ArrayList<>();
 
@@ -50,7 +53,6 @@ public class PedidoService {
                     linea.getCantidad(),
                     linea.getSubtotal()
             );
-
             lineasDto.add(lineaDto);
         }
 
@@ -67,11 +69,12 @@ public class PedidoService {
         );
     }
 
-    //POST /api/pedidos     HACER MAÑANA CON CarritoService
+    // POST /api/pedidos
     // Confirmar carrito y crear pedido
+    // PENDIENTE DE IMPLEMENTAR
 
     // GET /api/pedidos
-    // Consultar los pedidos del usuario autenticado, opcionalmente filtrados por estado
+    // Consultar los pedidos del usuario autenticado, opcionalmente filtrados por estado.
     public List<PedidoDto> listarMisPedidos(EstadoPedido estado) {
         List<PedidoDto> misPedidos = new ArrayList<>();
         Long usuarioId = usuarioActualService.obtener().getId();
@@ -100,6 +103,7 @@ public class PedidoService {
     }
 
     // PUT /api/pedidos/{id}/cancelar
+    // Cancelar un pedido y devolver sus productos al stock.
     public PedidoDto cancelarPedido(Long id) {
         Pedido pedido = buscarPorId(id);
         Long usuarioId = usuarioActualService.obtener().getId();
@@ -152,6 +156,7 @@ public class PedidoService {
     }
 
     // GET /api/admin/pedidos/{id}
+    // Consultar un pedido concreto como administrador
     public PedidoDto consultarPedidoAdmin(Long id) {
         Pedido pedido = buscarPorId(id);
 
@@ -172,8 +177,6 @@ public class PedidoService {
         }
 
         pedido.setEstado(dto.getEstado());
-
         return convertirADto(pedido);
     }
-
 }

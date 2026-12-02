@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+// Servicio encargado de gestionar los productos de la tienda.
+
 @Service
 public class ProductoService {
     private List<Producto> productos = new ArrayList<>();
@@ -26,6 +28,7 @@ public class ProductoService {
 
     private final CategoriaService categoriaService;
 
+    // Constructor: Inicializar el servicio y cargar productos de ejemplo
     public ProductoService(CategoriaService categoriaService){
         this.categoriaService = categoriaService;
 
@@ -238,7 +241,7 @@ public class ProductoService {
         ));
     }
 
-    //Validar datos de un producto
+    //Validar datos recibidos de un producto antes de crear o modificar un producto
     private void validar(ProductoCrearDto dto, Long idActual) {
 
         if (dto == null) {
@@ -309,7 +312,7 @@ public class ProductoService {
         }
     }
 
-    // Ver la categoria de un producto por su id
+    // Buscar una categoria y obtener sus datos
     private Categoria obtenerCategoria(long id) {
         CategoriaDto dto = categoriaService.consultar(id);
 
@@ -317,7 +320,7 @@ public class ProductoService {
     }
 
 
-    // Ver si en la categoría hay productos por su ID
+    // Comprobar si una categoría tiene productos asociados
     public boolean tieneProductos(long idCategoria) {
         for (Producto p : productos) {
             if (p.getCategoria().getId().equals(idCategoria)) {
@@ -338,6 +341,7 @@ public class ProductoService {
     }
 
     // GET /api/productos/{id}
+    // Ver detalles de un producto activo
     public ProductoDetalleDto consultar(Long id) {
         for (Producto p : productos) {
             if (p.getId().equals(id) && p.getActivo() == true) {
@@ -359,6 +363,7 @@ public class ProductoService {
     }
 
     // GET /api/productos/destacados
+    // Ver productos activos destacados
     public List<ProductoResumenDto> listarDestacados() {
         List<ProductoResumenDto> destacados = new ArrayList<>();
 
@@ -379,6 +384,7 @@ public class ProductoService {
     }
 
     // GET /api/admin/productos
+    // Listar todos los productos, incluidos los retirados
     public List<ProductoResumenDto> listarTodos() {
         List<ProductoResumenDto> lista = new ArrayList<>();
 
@@ -393,11 +399,11 @@ public class ProductoService {
                     p.getSexo()
             ));
         }
-
         return lista;
     }
 
     // POST /api/admin/productos
+    // Crear un nuevo producto
     public ProductoResumenDto crear(ProductoCrearDto dto) {
 
         validar(dto, null);
@@ -439,6 +445,7 @@ public class ProductoService {
     }
 
     // PUT /api/admin/productos/{id}
+    // Modificar un producto
     public ProductoResumenDto modificar(Long id, ProductoCrearDto dto) {
         // Buscar el producto que queremos modificar
         Producto p = buscarEntidad(id);
@@ -473,6 +480,7 @@ public class ProductoService {
     }
 
     // DELETE /api/admin/productos/{id}
+    // Retirar un producto del catalogo
     public void retirar(Long id) {
         //Buscar el producto
         Producto p = buscarEntidad(id);
@@ -482,6 +490,7 @@ public class ProductoService {
     }
 
     // PUT /api/admin/productos/{id}/stock
+    // Modificar el stock
     public ProductoResumenDto actualizarStock(Long id, StockDto dto) {
         // Buscar el producto
         Producto p = buscarEntidad(id);
@@ -508,6 +517,7 @@ public class ProductoService {
     }
 
     // PUT /api/admin/productos/{id}/reactivar
+    // Volver a activar un producto retirado
     public ProductoResumenDto reactivar(Long id) {
         // Buscar el producto
         Producto p = buscarEntidad(id);
