@@ -5,6 +5,11 @@ import qcuco.tienda.model.enums.Sexo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/*
+* Representa un producto disponible en la tienda.
+* Contiene su información, precio, stock y características.
+* */
+
 public class Producto {
     private Long id;
     private String sku;
@@ -21,9 +26,11 @@ public class Producto {
     private String talla;
     private String color;
 
+    // Constructor vacío
     public Producto() {
     }
 
+    // Constructor con todos los atributos
     public Producto(Long id, String sku, String nombre, String descripcion, BigDecimal precio, Integer stock, String imagenUrl, Boolean destacado, LocalDate fechaAlta, Categoria categoria, Sexo sexo, Boolean activo, String talla, String color) {
         this.id = id;
         this.sku = sku;
@@ -41,6 +48,7 @@ public class Producto {
         this.color = color;
     }
 
+    // Getters y setters
     public Long getId() {
         return id;
     }

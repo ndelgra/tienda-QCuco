@@ -4,7 +4,13 @@ import qcuco.tienda.model.enums.EstadoPedido;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+
+/*
+* Representa un pedido realizado por un usuario.
+* Almacena sus datos, importes, estado, lineas de pedidos...
+* */
 
 public class Pedido {
     private Long id;
@@ -16,8 +22,9 @@ public class Pedido {
     private BigDecimal subtotal;
     private BigDecimal gastosEnvio;
     private BigDecimal total;
-    private List<LineaPedido> lineas;
+    private List<LineaPedido> lineas = new ArrayList<LineaPedido>();
 
+    // Constructor con todos los atributos
     public Pedido(Long id, String codigo, Usuario usuario, LocalDate fecha, EstadoPedido estado, String direccionEnvio, BigDecimal subtotal, BigDecimal gastosEnvio, BigDecimal total, List<LineaPedido> lineas) {
         this.id = id;
         this.codigo = codigo;
@@ -31,6 +38,7 @@ public class Pedido {
         this.lineas = lineas;
     }
 
+    // Getters y setters
     public Long getId() {
         return id;
     }

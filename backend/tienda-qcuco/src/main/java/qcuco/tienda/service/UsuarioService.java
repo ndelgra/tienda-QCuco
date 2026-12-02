@@ -16,6 +16,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
+// Servicio encargado de gestionar los usuarios
+
 @Service
 public class UsuarioService {
     private final List<Usuario> usuarios = new ArrayList<>();
@@ -24,7 +26,7 @@ public class UsuarioService {
     @Value("${tienda.admins:}")
     private String administradores;
 
-    // Metodo para buscar un usuario por su ID
+    // Buscar un usuario por su ID
     public Usuario buscarPorId(Long id){
         for (Usuario usuario : usuarios) {
             if (usuario.getId().equals(id)) {
@@ -34,6 +36,7 @@ public class UsuarioService {
         throw new ResourceNotFoundException("No se ha encontrado el usuario");
     }
 
+    // Buscar un usuario por su UID o creamos uno si no existe
     public Usuario obtenerOCrear(String uid, String email, String nombre) {
         return usuarios.stream().filter(u -> u.getUid().equals(uid)).findFirst().orElseGet(() -> {
 
@@ -138,6 +141,4 @@ public class UsuarioService {
                 usuario.getFechaAlta()
         );
     }
-
-
 }

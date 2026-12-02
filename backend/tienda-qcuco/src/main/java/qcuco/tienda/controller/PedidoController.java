@@ -2,6 +2,7 @@ package qcuco.tienda.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import qcuco.tienda.dto.PedidoCrearDto;
 import qcuco.tienda.dto.PedidoDto;
 import qcuco.tienda.model.enums.EstadoPedido;
 import qcuco.tienda.service.PedidoService;
@@ -18,8 +19,12 @@ public class PedidoController {
         this.pedidoService = pedidoService;
     }
 
-    //POST /api/pedidos     HACER MAÑANA CON CarritoService
     // Confirmar carrito y crear pedido
+    @PostMapping
+    public ResponseEntity<PedidoDto> crearPedido(@RequestBody PedidoCrearDto dto) {
+        PedidoDto pedido = pedidoService.crearPedido(dto);
+        return ResponseEntity.ok(pedido);
+    }
 
 
     // Consultar mis pedidos con filtro opcional de estado
