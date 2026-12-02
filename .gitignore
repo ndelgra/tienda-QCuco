@@ -8,3 +8,5 @@ target/
 application-local.properties
 *firebase*.json
 serviceAccount*.json
+postman/*.postman_environment.json
+!postman/entorno-ejemplo.postman_environment.json
