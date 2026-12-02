@@ -2,6 +2,11 @@ package qcuco.tienda.model;
 
 import java.math.BigDecimal;
 
+/*
+* Representa una linea de un pedido.
+* Guarda el producto, nombre, precio, cantidad y subtotal en el momento de la compra.
+* */
+
 public class LineaPedido {
     private Producto producto;
     private String nombreProducto;
@@ -9,6 +14,7 @@ public class LineaPedido {
     private Integer cantidad;
     private BigDecimal subtotal;
 
+    // Constructor con todos los atributos
     public LineaPedido(Producto producto, String nombreProducto, BigDecimal precioUnitario, Integer cantidad, BigDecimal subtotal) {
         this.producto = producto;
         this.nombreProducto = nombreProducto;
@@ -17,6 +23,7 @@ public class LineaPedido {
         this.subtotal = subtotal;
     }
 
+    // Getters y setters
     public Producto getProducto() {
         return producto;
     }

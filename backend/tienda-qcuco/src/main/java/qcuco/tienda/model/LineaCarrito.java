@@ -1,11 +1,17 @@
 package qcuco.tienda.model;
 
+/*
+* Representa una línea del carrito de compra.
+* Contiene un producto y la cantidad seleccionada por el usuario.
+* */
+
 public class LineaCarrito {
     private Long id;
     private Producto producto;
     private Integer cantidad;
     private Carrito carrito;
 
+    // Constructor con todos los atributos
     public LineaCarrito(Long id, Producto producto, Integer cantidad, Carrito carrito) {
         this.id = id;
         this.producto = producto;
@@ -13,6 +19,7 @@ public class LineaCarrito {
         this.carrito = carrito;
     }
 
+    // Getters y setters
     public Long getId() {
         return id;
     }

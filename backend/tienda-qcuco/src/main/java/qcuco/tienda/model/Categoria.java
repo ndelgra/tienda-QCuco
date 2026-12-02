@@ -1,19 +1,27 @@
 package qcuco.tienda.model;
 
+/*
+* Representa una categoría de los productos de la tienda.
+* Contiene su identificador, nombre y descripción.
+* */
+
 public class Categoria {
     private Long id;
     private String nombre;
     private String descripcion;
 
+    // Constructor vacío
     public Categoria() {
     }
 
+    // Constructor con todos los atributos
     public Categoria(Long id, String nombre, String descripcion) {
         this.id = id;
         this.nombre = nombre;
         this.descripcion = descripcion;
     }
 
+    // Getters y setters
     public Long getId() {
         return id;
     }
