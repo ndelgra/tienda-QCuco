@@ -1,0 +1,12 @@
+# Maven
+target/
+# IntelliJ / VS Code
+.idea/
+*.iml
+.vscode/
+# Secretos
+application-local.properties
+*firebase*.json
+serviceAccount*.json
+postman/*.postman_environment.json
+!postman/entorno-ejemplo.postman_environment.json
