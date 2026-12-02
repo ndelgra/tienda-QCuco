@@ -14,6 +14,8 @@ import qcuco.tienda.model.Categoria;
 import java.util.ArrayList;
 import java.util.List;
 
+// Servicio encargado de gestionar las categorias de la tienda.
+
 @Service
 public class CategoriaService {
     List<Categoria> categorias = new ArrayList<>();
