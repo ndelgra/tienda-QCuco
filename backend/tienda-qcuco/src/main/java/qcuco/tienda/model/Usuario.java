@@ -4,6 +4,11 @@ import qcuco.tienda.model.enums.Rol;
 
 import java.time.LocalDate;
 
+/*
+* Representa a un usuario registrado en la tienda.
+* Almacena sus datos personales, dirección de envío, rol...
+* */
+
 public class Usuario {
     private Long id;
     private String uid;
@@ -14,6 +19,7 @@ public class Usuario {
     private Rol rol;
     private LocalDate fechaAlta;
 
+    // Constructor con todos los atributos
     public Usuario(Long id, String uid, String email, String nombre, String apellidos, String direccionEnvio, Rol rol, LocalDate fechaAlta) {
         this.id = id;
         this.uid = uid;
@@ -25,6 +31,7 @@ public class Usuario {
         this.fechaAlta = fechaAlta;
     }
 
+    // Getters y setters
     public Long getId() {
         return id;
     }
