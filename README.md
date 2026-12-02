@@ -148,3 +148,59 @@ Las credenciales de Firebase no se suben al repositorio. Para ejecutar el proyec
 1. Conseguir el JSON de la cuenta de servicio de Firebase (Project settings, Service accounts).
 2. Copiar `application-example.properties` como `application-local.properties`, en la misma carpeta. Está ignorado por Git.
 3. Poner en `firebase.credentials.path` la ruta al JSON, usando `/` en lugar de `\`.
+
+## Uso de la colección de Postman
+Para probar los endpoints de la API, se incluye una colección de Postman en la carpeta postman/.
+
+### Importar la colección
+1. Abrir Postman
+2. Pulsar Import
+3. Seleccionar el archivo de la colección situado en la carpeta postman/
+
+### Configurar el entorno
+Crear un entorno en Postman con las siguientes variables: 
+
+<table>
+    <thead>
+        <tr>
+            <th>Variable</th>
+            <th>Descripción</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>baseUrl</td>
+            <td>URL base del backend.</td>
+        </tr>
+        <tr>
+            <td>apiKey</td>
+            <td>API Key de Firebase.</td>
+        </tr>
+        <tr>
+            <td>emailCliente</td>
+            <td>Correo del usuario cliente de prueba.</td>
+        </tr>
+        <tr>
+            <td>passwordCliente</td>
+            <td>Contraseña del usuario cliente de prueba.</td>
+        </tr>
+        <tr>
+            <td>emailAdmin</td>
+            <td>Correo del usuario administrador de prueba.</td>
+        </tr>
+        <tr>
+            <td>passwordAdmin</td>
+            <td>Contraseña del usuario administrador de prueba.</td>
+        </tr>
+    </tbody>
+</table>
+
+Los tokens de autenticación se rellenan automáticamente al ejecutar las peticiones de login.
+
+### Orden de ejecución
+Para utilizar correctamente la colección, seguir este orden:
+1. Ejecutar el login del cliente
+2. Ejecutar el login del administrador
+3. Ejecutar el resto de peticiones de la colección
+Es necesario ejecutar primero ambos logins para que se generen los tokens de autenticación que utilizarán las demás peticiones. 
+
