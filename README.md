@@ -204,3 +204,8 @@ Para utilizar correctamente la colección, seguir este orden:
 3. Ejecutar el resto de peticiones de la colección
 Es necesario ejecutar primero ambos logins para que se generen los tokens de autenticación que utilizarán las demás peticiones. 
 
+## Base de datos
+1. Arrancar MySQL/MariaDB desde el panel de XAMPP.
+2. Crear una base de datos vacía llamada `tienda` en phpMyAdmin.
+3. Copiar `application-example.properties` a `application.properties` y poner tu usuario y contraseña (por defecto: `root` sin contraseña).
+4. Arrancar la aplicación. Hibernate crea las tablas.
