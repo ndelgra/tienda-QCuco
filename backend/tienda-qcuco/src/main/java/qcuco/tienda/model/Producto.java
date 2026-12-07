@@ -1,5 +1,11 @@
 package qcuco.tienda.model;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import qcuco.tienda.model.enums.Sexo;
 
 import java.math.BigDecimal;
@@ -8,156 +14,82 @@ import java.time.LocalDate;
 /*
 * Representa un producto disponible en la tienda.
 * Contiene su información, precio, stock y características.
+*
+*  Usamos las anotaciones necesarias para crear una entidad y así JPA pueda manejar
+ * los datos relacionalez usando objetos.
+ *
+ * También añadimos anotaciones de Lombok para reducir las líneas de código, resultado
+ * más claro pero igual de completo.
+ *
+ * El ID se genera automáticamente(@Id siempre es unica), para el resto de columnas tenemos en cuenta si el campo
+ * puede estar vacío, si debe ser único, su longitud máxima, la precisión, la escala, la clave foránea, los enums...
+*
+* Basado en soluciones a ejercicios propuestas por el profesor
 * */
 
+@Entity
+@Table(name="producto")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Producto {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotBlank(message = "Hay que indicar el sku")
+    @Column(nullable = false, unique = true, length = 50)
     private String sku;
+
+    @NotBlank(message = "El nombre es obligatorio")
+    @Column(nullable = false, length = 200)
     private String nombre;
+
+    @Column(length = 1000)
     private String descripcion;
+
+    @NotNull(message = "El precio es obligatorio")
+    @Positive(message = "El precio debe ser positivo")
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
+
+    @NotNull(message = "El stock es obligatorio")
+    @Min(value = 0, message = "El stock no puede ser negativo")
+    @Column(nullable = false)
     private Integer stock;
+
+    @Column(length = 1000)
     private String imagenUrl;
+
+    @NotNull(message = "Hay que indicar si es destacado")
+    @Column(nullable = false)
     private Boolean destacado;
+
+    @NotNull(message = "La fecha de alta es obligatoria")
+    @PastOrPresent(message = "La fecha de a no puede ser futura")
+    @Column(nullable = false)
     private LocalDate fechaAlta;
+
+    @ManyToOne
+    @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
     private Sexo sexo;
+
+    @NotNull(message = "Hay que indicar si está activo")
+    @Column(nullable = false)
     private Boolean activo;
+
+    @NotBlank(message = "Hay que indicar la talla")
+    @Column(nullable = false, length = 20)
     private String talla;
+
+    @NotBlank(message = "Hay que indicar el color")
+    @Column(nullable = false, length = 50)
     private String color;
 
-    // Constructor vacío
-    public Producto() {
-    }
-
-    // Constructor con todos los atributos
-    public Producto(Long id, String sku, String nombre, String descripcion, BigDecimal precio, Integer stock, String imagenUrl, Boolean destacado, LocalDate fechaAlta, Categoria categoria, Sexo sexo, Boolean activo, String talla, String color) {
-        this.id = id;
-        this.sku = sku;
-        this.nombre = nombre;
-        this.descripcion = descripcion;
-        this.precio = precio;
-        this.stock = stock;
-        this.imagenUrl = imagenUrl;
-        this.destacado = destacado;
-        this.fechaAlta = fechaAlta;
-        this.categoria = categoria;
-        this.sexo = sexo;
-        this.activo = activo;
-        this.talla = talla;
-        this.color = color;
-    }
-
-    // Getters y setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getSku() {
-        return sku;
-    }
-
-    public void setSku(String sku) {
-        this.sku = sku;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    public BigDecimal getPrecio() {
-        return precio;
-    }
-
-    public void setPrecio(BigDecimal precio) {
-        this.precio = precio;
-    }
-
-    public Integer getStock() {
-        return stock;
-    }
-
-    public void setStock(Integer stock) {
-        this.stock = stock;
-    }
-
-    public String getImagenUrl() {
-        return imagenUrl;
-    }
-
-    public void setImagenUrl(String imagenUrl) {
-        this.imagenUrl = imagenUrl;
-    }
-
-    public Boolean getDestacado() {
-        return destacado;
-    }
-
-    public void setDestacado(Boolean destacado) {
-        this.destacado = destacado;
-    }
-
-    public LocalDate getFechaAlta() {
-        return fechaAlta;
-    }
-
-    public void setFechaAlta(LocalDate fechaAlta) {
-        this.fechaAlta = fechaAlta;
-    }
-
-    public Categoria getCategoria() {
-        return categoria;
-    }
-
-    public void setCategoria(Categoria categoria) {
-        this.categoria = categoria;
-    }
-
-    public Sexo getSexo() {
-        return sexo;
-    }
-
-    public void setSexo(Sexo sexo) {
-        this.sexo = sexo;
-    }
-
-    public Boolean getActivo() {
-        return activo;
-    }
-
-    public void setActivo(Boolean activo) {
-        this.activo = activo;
-    }
-
-    public String getTalla() {
-        return talla;
-    }
-
-    public void setTalla(String talla) {
-        this.talla = talla;
-    }
-
-    public String getColor() {
-        return color;
-    }
-
-    public void setColor(String color) {
-        this.color = color;
-    }
 }
