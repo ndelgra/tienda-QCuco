@@ -9,15 +9,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import qcuco.tienda.service.UsuarioService;
 
 import java.util.List;
 
 @Configuration
 public class SecurityConfig {
 
-    // Correos de los administradores (application.properties - tienda.admins)
+    // Correos de los administradores (application.properties tienda.admins)
     @Value("${tienda.admins:}")
     private List<String> admins;
+
+    private final UsuarioService usuarioService;
+
+    public SecurityConfig(UsuarioService usuarioService) {
+        this.usuarioService = usuarioService;
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -41,7 +48,8 @@ public class SecurityConfig {
                     response.sendError(HttpStatus.FORBIDDEN.value()));
         });
 
-        http.addFilterBefore(new FirebaseTokenFilter(admins), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(new FirebaseTokenFilter(admins, usuarioService),
+                UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
