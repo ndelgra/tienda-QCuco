@@ -1,6 +1,7 @@
 package qcuco.tienda.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import qcuco.tienda.dto.PedidoCambiarEstadoDto;
 import qcuco.tienda.dto.PedidoCrearDto;
 import qcuco.tienda.dto.PedidoDto;
@@ -10,26 +11,28 @@ import qcuco.tienda.exception.ConflictException;
 import qcuco.tienda.exception.ResourceNotFoundException;
 import qcuco.tienda.model.*;
 import qcuco.tienda.model.enums.EstadoPedido;
+import qcuco.tienda.repository.PedidoRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.UUID;
 
 // Servicio engargado de gestionar los pedidos de los usuarios y administradores.
 
 @Service
+@Transactional
 public class PedidoService {
-    private final List<Pedido> pedidos  = new ArrayList<>();
-    private final AtomicLong siguienteId = new AtomicLong(1);
 
+    private final PedidoRepository pedidoRepository;
     private final ProductoService productoService;
     private final UsuarioActualService usuarioActualService;
     private final CarritoService carritoService;
 
     // Constructor: inicializar los servicios necesarios.
-    public PedidoService(ProductoService productoService, UsuarioActualService usuarioActualService, CarritoService carritoService) {
+    public PedidoService(PedidoRepository pedidoRepository, ProductoService productoService, UsuarioActualService usuarioActualService, CarritoService carritoService) {
+        this.pedidoRepository = pedidoRepository;
         this.productoService = productoService;
         this.usuarioActualService = usuarioActualService;
         this.carritoService = carritoService;
@@ -37,12 +40,7 @@ public class PedidoService {
 
     // Buscar pedido por su ID
     private Pedido buscarPorId(Long id) {
-        for (Pedido p : pedidos) {
-            if (p.getId() != null && p.getId().equals(id)) {
-                return p;
-            }
-        }
-        throw new ResourceNotFoundException("Pedido no encontrado");
+        return pedidoRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado"));
     }
 
     // Convertir un pedido en su DTO
@@ -121,12 +119,9 @@ public class PedidoService {
         BigDecimal gastosEnvio = carritoService.calcularEnvio(subtotal);
         BigDecimal total = subtotal.add(gastosEnvio);
 
-        // Crear el pedido
-        Long id = siguienteId.getAndIncrement();
-
         Pedido pedido = new Pedido(
-                id,
-                "PED-" + id,
+                null,
+                "TMP-" + UUID.randomUUID().toString().substring(0, 20),
                 usuario,
                 LocalDate.now(),
                 EstadoPedido.PENDIENTE,
@@ -134,8 +129,14 @@ public class PedidoService {
                 subtotal,
                 gastosEnvio,
                 total,
-                lineasPedido
+                new ArrayList<>()
         );
+
+        // Relacionar las lineas con el pedido
+        for (LineaPedido linea : lineasPedido) {
+            linea.setPedido(pedido);
+            pedido.getLineas().add(linea);
+        }
 
         // Descontar el stock de los productos
         for (LineaPedido linea : lineasPedido) {
@@ -143,8 +144,13 @@ public class PedidoService {
             producto.setStock(producto.getStock() - linea.getCantidad());
         }
 
-        // Guardar el pedido y vaciar carrito
-        pedidos.add(pedido);
+        // Guardar el pedido
+        pedidoRepository.save(pedido);
+
+        // Generar el codigo del pedido con el ID generado por JPA
+        pedido.setCodigo("PED-" + pedido.getId());
+
+        // Vaciar el carrito
         carritoService.vaciar(usuario);
 
         return convertirADto(pedido);
@@ -153,14 +159,15 @@ public class PedidoService {
     // GET /api/pedidos
     // Consultar los pedidos del usuario autenticado, opcionalmente filtrados por estado.
     public List<PedidoDto> listarMisPedidos(EstadoPedido estado) {
-        List<PedidoDto> misPedidos = new ArrayList<>();
         Long usuarioId = usuarioActualService.obtener().getId();
 
-        for (Pedido p : pedidos) {
-            if (p.getUsuario().getId().equals(usuarioId)) {
-                if (estado == null || p.getEstado() == estado) {
-                    misPedidos.add(convertirADto(p));
-                }
+        List<Pedido> pedidosUsuario = pedidoRepository.findByUsuario_Id(usuarioId);
+        List<PedidoDto> misPedidos = new ArrayList<>();
+
+
+        for (Pedido p : pedidosUsuario) {
+            if (estado == null || p.getEstado() == estado) {
+                misPedidos.add(convertirADto(p));
             }
         }
         return misPedidos;
@@ -193,9 +200,9 @@ public class PedidoService {
             throw new ConflictException("No se puede cancelar este pedido");
         }
 
+        // Devolver los productos al stock
         for (LineaPedido linea : pedido.getLineas()) {
             Producto producto = productoService.buscarEntidad(linea.getProducto().getId());
-
             producto.setStock(producto.getStock() + linea.getCantidad());
         }
 
@@ -209,7 +216,7 @@ public class PedidoService {
 
         List<PedidoDto> resultado = new ArrayList<>();
 
-        for (Pedido p : pedidos) {
+        for (Pedido p : pedidoRepository.findAll()) {
 
             if (estado != null && p.getEstado() != estado) {
                 continue;
