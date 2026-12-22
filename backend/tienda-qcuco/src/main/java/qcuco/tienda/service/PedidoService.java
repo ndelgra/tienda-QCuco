@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// Servicio engargado de gestionar los pedidos de los usuarios y administradores.
+// Servicio encargado de gestionar los pedidos de los usuarios y administradores.
 
 @Service
 @Transactional

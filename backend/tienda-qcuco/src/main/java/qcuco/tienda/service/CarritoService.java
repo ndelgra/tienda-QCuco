@@ -88,7 +88,7 @@ public class CarritoService {
     // Cambia la cantidad de un producto del carrito
     public CarritoDto cambiarCantidad(Long productoId, Integer cantidad) {
         /*Busca el carrito del usuario actual y el producto, verificando que ya esté en el carrito,
-        * después se cambia la cantidad manteniendo el límited*/
+        * después se cambia la cantidad manteniendo el límites*/
         validarCantidad(cantidad);
 
         Carrito carrito = obtenerCarrito(usuarioActualService.obtener());
@@ -217,7 +217,7 @@ public class CarritoService {
             }
         }
 
-        //Cáculo de gastos de envío
+        //Cálculo de gastos de envío
         BigDecimal gastosEnvio = BigDecimal.ZERO;
         if (!carrito.getLineas().isEmpty()) {
             gastosEnvio = calcularEnvio(subtotal);
