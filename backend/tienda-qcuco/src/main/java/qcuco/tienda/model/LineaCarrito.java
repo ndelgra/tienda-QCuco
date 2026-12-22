@@ -5,50 +5,34 @@ package qcuco.tienda.model;
 * Contiene un producto y la cantidad seleccionada por el usuario.
 * */
 
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "lineas_carrito")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class LineaCarrito {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // Producto añadido al carrito
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "producto_id", nullable = false)
     private Producto producto;
+
+    @Column(nullable = false)
     private Integer cantidad;
+
+    // Carrito al que pertenece la linea
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "carrito_id", nullable = false)
     private Carrito carrito;
-
-    // Constructor con todos los atributos
-    public LineaCarrito(Long id, Producto producto, Integer cantidad, Carrito carrito) {
-        this.id = id;
-        this.producto = producto;
-        this.cantidad = cantidad;
-        this.carrito = carrito;
-    }
-
-    // Getters y setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Producto getProducto() {
-        return producto;
-    }
-
-    public void setProducto(Producto producto) {
-        this.producto = producto;
-    }
-
-    public Integer getCantidad() {
-        return cantidad;
-    }
-
-    public void setCantidad(Integer cantidad) {
-        this.cantidad = cantidad;
-    }
-
-    public Carrito getCarrito() {
-        return carrito;
-    }
-
-    public void setCarrito(Carrito carrito) {
-        this.carrito = carrito;
-    }
 }
